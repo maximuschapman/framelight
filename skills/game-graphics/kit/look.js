@@ -130,7 +130,7 @@ export class Look {
           }` : ''}
           ${mirror ? `if (uMirror.x > .5) {
             mat3 toWorld = transpose(mat3(viewMatrix)); vec3 nR = normalize(toWorld * normal), vR = normalize(cameraPosition - vLook), F = material.specularColor + (max(vec3(1. - material.roughness), material.specularColor) - material.specularColor) * pow(1. - clamp(dot(nR, vR), 0., 1.), 5.);
-            F = mix(F, vec3(1.), uMirror.w); vec4 hit = mirrored(vLook, reflect(-vR, nR), material.roughness); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, hit.rgb * F, hit.a);
+            F = mix(F, uMirrorTint, uMirror.w); vec4 hit = mirrored(vLook, reflect(-vR, nR), material.roughness); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, hit.rgb * F, hit.a);
           }` : ''}`)
         .replace('#include <fog_fragment>', 'gl_FragColor.rgb = haze(gl_FragColor.rgb, vLook, cameraPosition);');
     };
@@ -159,7 +159,7 @@ export class Look {
   }
 
   render(dt, focus = this.camera.position) {
-    const r = this.renderer, cam = this.camera, f = this.finish, u = this.uniforms, full = !!this.history, n = this.frame++, IP = cam.projectionMatrixInverse; cam.updateMatrixWorld(); for (const m of this.mirrors) m.render(); u.uPixel.value = 2 * Math.tan(cam.fov * Math.PI / 360) / this.h;
+    const r = this.renderer, cam = this.camera, f = this.finish, u = this.uniforms, full = !!this.history, n = this.frame++, IP = cam.projectionMatrixInverse; cam.updateMatrixWorld(); for (const m of this.mirrors) m.render(dt); u.uPixel.value = 2 * Math.tan(cam.fov * Math.PI / 360) / this.h;
     this.aim(this.sun, this.reach, focus); if (full && (this.reset || n % 6 === 0)) { this.aim(this.wide, this.far, focus); this.wide.shadow.needsUpdate = true; } // the wide map changes slowly, so it is redrawn now and then
     const vp = M4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); if (!this.prev || this.reset) this.prev = vp.clone(); // after a cut or a teleport set look.reset = true
     const re = M4().multiplyMatrices(this.prev, cam.matrixWorld), half = this.half && [1 / this.half.width, 1 / this.half.height], foc = cam.projectionMatrix.elements[5], z = this.main.depthTexture; let picture = this.main;

@@ -149,7 +149,7 @@ vec4 traceScreen(vec3 p, vec3 d, float jitter) {
 }`;
 // The scene drawn again from under a flat surface. Ripples turn the ray, and it is looked up where it would be after uMirror.z metres.
 export const MIRROR = /* glsl */`
-uniform sampler2D tMirror; uniform mat4 uMirrorVP; uniform vec3 uMirrorN; uniform vec4 uMirror;
+uniform sampler2D tMirror; uniform mat4 uMirrorVP; uniform vec3 uMirrorN, uMirrorTint; uniform vec4 uMirror;
 vec4 mirrored(vec3 p, vec3 d, float rough) {
   d = normalize(d + uMirrorN * max(0., .001 - dot(d, uMirrorN))); vec4 c = uMirrorVP * vec4(p + d * uMirror.z + uMirrorN * length(p - cameraPosition) * uPixel * 3., 1.); // a hair up, or the shore line picks up the empty space below it
   if (c.w <= 0.) return vec4(0.);

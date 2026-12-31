@@ -2,16 +2,18 @@
 import * as THREE from 'three';
 
 // Call tick(dt) once a frame. Drops sharpness a little when frames run late, gives it back when there is room, and only then drops a quality tier.
+// slack: how late frames may run before it acts. 1.29 lets 60 fps sink to 46; 1.05 holds it at 60 and gives up sharpness sooner.
 export class Governor {
-  constructor(look, { fps = 60, min = .82, every = 45 } = {}) { Object.assign(this, { look, want: 1 / fps, min, every, slow: 1 / fps, frames: 0, before: 0, stuck: 0, hold: 0, late: false }); }
+  constructor(look, { fps = 60, min = .82, every = 45, slack = 1.29 } = {}) { Object.assign(this, { slack, cap: 9, rest: 0, look, want: 1 / fps, min, every, slow: 1 / fps, frames: 0, before: 0, stuck: 0, hold: 0, late: false }); }
   tick(dt) {
     if (++this.frames < 40) return;                                  // loading and shader compiles say nothing about the game
     if (dt > .045 && !this.late) { this.late = true; return; } this.late = false; // one long frame is a hiccup, two are a trend
     this.slow += (dt - this.slow) * .04; if (this.frames % this.every) return; const L = this.look;
-    if (this.slow > this.want * 1.29) {
+    if (this.rest > 0 && !--this.rest) this.cap = 9; // try the higher sharpness again after a while
+    if (this.slow > this.want * this.slack) {
       if (this.before && this.slow > this.before * .93) { if (++this.stuck > 1) { this.stuck = 0; this.before = 0; if (L.tier && this.slow > this.want * 1.8) { L.setTier(L.tier - 1); return; } L.setScale(Math.max(L.scale, .9)); this.hold = 40; return; } } else this.stuck = 0; // fewer pixels did not help: the limit is elsewhere, so give the sharpness back, or on a very slow device drop a tier
-      if (this.hold > 0) this.hold--; else if (L.scale > this.min + .001) { this.before = this.slow; L.setScale(Math.max(this.min, L.scale - .06)); } else if (L.tier && this.slow > this.want * 1.8) { L.setTier(L.tier - 1); L.setScale(.9); this.before = 0; }
-    } else if (this.slow < this.want * 1.07 && L.scale < 1) { L.setScale(Math.min(1, L.scale + .05)); this.before = this.stuck = 0; }
+      if (this.hold > 0) this.hold--; else if (L.scale > this.min + .001) { this.before = this.slow; this.cap = L.scale - .02; this.rest = 80; L.setScale(Math.max(this.min, L.scale - .06)); } else if (L.tier && this.slow > this.want * 1.8) { L.setTier(L.tier - 1); L.setScale(.9); this.before = 0; }
+    } else if (this.slow < this.want * Math.min(1.07, this.slack - .01) && L.scale < 1 && L.scale + .05 < this.cap) { L.setScale(Math.min(1, L.scale + .05)); this.before = this.stuck = 0; }
   }
 }
 

@@ -80,7 +80,7 @@ const mirror = new Mirror(look, lake, { depth: 14 });   // in place of look.appl
 
 - The mesh must be flat. Set `normal` if it does not face up. Give it a low roughness and a gentle, slowly moving normal map.
 - In the lake demo it added about a quarter to the frame time, measured without a graphics card. A scene with more objects pays more, so measure yours.
-- Still water, like glass: `const mirror = glassWater(look, lake)`, also in `mirror.js`. It sets the material as well. `shine` runs from 0 (real water, weak when you look down) to 1 (a perfect mirror); `glassWater` uses 0.55. It works from tier 0, so check it on old phones, or pass `minTier: 1`.
+- Calm water: `const mirror = glassWater(look, lake)`, also in `mirror.js`. It sets the material as well: a strong reflection, a cool tint, and soft ripples in drifting patches, because a perfect mirror looks like glass, not water. `breeze` runs from 0 (glass) to 1 (light wind), and `shine` from 0 (real water, weak when you look down) to 1 (a perfect mirror). It works from tier 0, so check it on old phones, or pass `minTier: 1`.
 - Use one. For puddles, wet roads and cars, `look.apply(o, { reflect: true })` is cheaper and good enough.
 - Save time with `size: .35`, or put small things on a layer that the mirror skips: `small.layers.set(1); camera.layers.enable(1); mirror.skip(1)`.
 - It switches itself off below tier 1, when out of view, and when the camera is under the surface. The sky is still mirrored then.

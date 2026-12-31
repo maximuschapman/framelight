@@ -32,7 +32,7 @@ for (let i = 0; i < 3; i++) scatter(boulder(i + 60, 1, 9), rock, 260, (x, z, y) 
   const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', p], ['normal', n], ['color', c]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); const straw = new THREE.MeshStandardMaterial({ color: '#8f8450', roughness: .8, vertexColors: true, side: THREE.DoubleSide });
   scatter(g, straw, 1500, (x, z, y) => { if (y < .3 || noise2(x / 1.7, z / 1.7, 15) + rnd() * .35 < .68) return false; at.position.set(x, y - .01, z); at.rotation.set(0, rnd() * 6.283, 0); at.scale.setScalar(.6 + rnd() * .9); tint.set(rnd() < .4 ? '#b9c57a' : '#ffffff').multiplyScalar(.7 + rnd() * .5); return true; }); look.apply(scene.children.at(-1), { scatter: [.30, .32, .10] }); }
 
-// ---- water: as still as glass
+// ---- water: calm, with a strong reflection
 const water = add(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), undefined, 0, 0, 0, false), mirror = glassWater(look, water); camera.layers.enable(1); mirror.skip(1);
 
 // ---- the fire
@@ -47,7 +47,7 @@ fill('time', Object.keys(TIMES), query.get('time'), k => look.setTime(k === 'sun
 const openSky = async url => { const { HDRLoader } = await import('three/addons/loaders/HDRLoader.js'); look.setSkyPhoto(await new HDRLoader().loadAsync(url)); }; $('hdr').onchange = async e => { const f = e.target.files[0]; if (!f) return; const url = URL.createObjectURL(f); try { await openSky(url); } catch (x) { $('s').textContent = 'That file could not be read as a .hdr sky.'; hold = 240; console.warn(x); } finally { URL.revokeObjectURL(url); } };
 if (query.has('hdr')) await openSky(query.get('hdr'));
 
-const governor = new Governor(look, { min: .68 }); let yaw = -.12, pitch = -.06, last = 0, clock = 0, hold = 0; const fit = () => look.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit();
+const governor = new Governor(look, { min: .68, slack: 1.05 }); let yaw = -.12, pitch = -.06, last = 0, clock = 0, hold = 0; const fit = () => look.resize(innerWidth, innerHeight); addEventListener('resize', fit); fit();
 let drag; const c = renderer.domElement; c.onpointerdown = e => { drag = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); }; c.onpointermove = e => { if (!drag) return; yaw += (e.clientX - drag[0]) * .004; pitch = clamp(pitch + (e.clientY - drag[1]) * .004, -1, 1); drag = [e.clientX, e.clientY]; }; c.onpointerup = () => drag = null;
 const frame = dt => {
   clock += dt; const x = Math.sin(clock * .05) * 1.5; camera.position.set(x, land(x, 11.5) + 1.6, 11.5); camera.rotation.set(pitch, yaw, 0, 'YXZ');
