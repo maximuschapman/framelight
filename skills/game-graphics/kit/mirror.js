@@ -7,11 +7,12 @@ import * as THREE from 'three';
 export function glassWater(look, mesh, { color = '#050c0f', ...o } = {}) { mesh.material = new THREE.MeshStandardMaterial({ color, roughness: .03 }); return new Mirror(look, mesh, { shine: .55, size: .6, minTier: 0, ...o }); }
 
 export class Mirror {
+  // It is drawn first, so what lies hidden under the water costs nothing.
   // normal: which way the surface faces. size: sharpness against the main picture. depth: metres to what is mirrored, sets how far ripples bend it. minTier: below this quality tier only the sky is mirrored. shine: 0 mirrors as real water does, weakly when you look straight down; 1 is a perfect mirror from every side.
   constructor(look, mesh, { normal = [0, 1, 0], size = .5, depth = 12, minTier = 1, shine = 0 } = {}) {
     Object.assign(this, { look, mesh, size, minTier }); this.n = new THREE.Vector3(...normal).normalize(); this.p = new THREE.Vector3(); this.cam = new THREE.PerspectiveCamera(); this.frustum = new THREE.Frustum(); this.m = new THREE.Matrix4(); this.plane = new THREE.Plane(); this.a = new THREE.Vector3(); this.b = new THREE.Vector3(); this.q = new THREE.Vector4();
     this.uniforms = { tMirror: { value: null }, uMirrorVP: { value: new THREE.Matrix4() }, uMirrorN: { value: this.n }, uMirror: { value: new THREE.Vector4(0, 1, depth, shine) } }; // x on, y blur in pixels for full roughness, z depth, w shine
-    look.mirrors.push(this); look.apply(mesh, { mirror: this });
+    mesh.renderOrder = -1; look.mirrors.push(this); look.apply(mesh, { mirror: this });
   }
   render() {
     const { look, cam, n, p, a, b, q, uniforms: u } = this, eye = look.camera, r = look.renderer, on = u.uMirror.value; on.x = 0; if (look.tier < this.minTier || !this.mesh.visible) return;

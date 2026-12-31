@@ -50,23 +50,26 @@ export function makeSurface({ size = 512, seed = 1, scale = 5, stretch = [1, 1],
   const roughnessMap = texture(orm, size); return { map: texture(map, size, true), normalMap: normalFromHeight(H, size, strength), roughnessMap, aoMap: roughnessMap, height: H }; // red holds occlusion and green roughness, so one picture does both jobs
 }
 
+// Layered noise worked out once and shared, 8 steps across. Reading it costs a small part of what working it out for every pixel does.
+let patches; const patchTexture = () => { if (patches) return patches; const n = 256, d = new Uint8Array(n * n * 4); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let s = 0; for (let o = 0, a = .5, f = 8; o < 4; o++, a *= .5, f *= 2) s += a * noise2(i / n * f, j / n * f, 91 + o, f); d.fill(s / .9375 * 255, (j * n + i) * 4, (j * n + i) * 4 + 4); } return patches = texture(d, n); };
+
 // Hides tiling: large and small patches of lighter, darker, rougher and smoother ground, fixed in the world. size: metres across the large patches.
 // detail: draws the material's own maps again this many times smaller, near the camera only, so ground stays sharp at your feet. Try 5 to 9.
 export function vary(material, { size = 6, colour = .35, rough = .25, detail = 0 } = {}) {
   if (material.userData.look) throw new Error('vary() must come before look.apply()');
   const before = material.onBeforeCompile, was = before ? before.toString() : ''; material.userData.key = (material.userData.key || '') + 'vary' + !!detail + was;
   material.onBeforeCompile = (sh, r) => {
-    before?.call(material, sh, r); sh.uniforms.uVary = { value: new THREE.Vector4(1 / size, colour, rough, detail) };
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uVary;' + NOISE)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat flPatch = flLayers(vLook * uVary.x) * .65 + flLayers(vLook * uVary.x * 5.3 + 7.) * .35 - .5; diffuseColor.rgb *= max(0., 1. + flPatch * 2.6 * uVary.y);')
+    before?.call(material, sh, r); sh.uniforms.uVary = { value: new THREE.Vector4(1 / size, colour, rough, detail) }; sh.uniforms.tVary = { value: patchTexture() };
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uVary; uniform sampler2D tVary;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec2 flAt = (vLook.xz + vLook.y * vec2(.73, .41)) * uVary.x / 8.; float flPatch = texture2D(tVary, flAt).r * .65 + texture2D(tVary, flAt * 5.3 + .4).r * .35 - .5; diffuseColor.rgb *= max(0., 1. + flPatch * 2.6 * uVary.y);')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + flPatch * 2.6 * uVary.z, .04, 1.);');
     if (detail) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       float flNear = smoothstep(14., 3., length(vLook - cameraPosition));
       #ifdef USE_MAP
-        vec3 flFine = texture2D(map, vMapUv * uVary.w + .37).rgb, flMean = textureLod(map, vMapUv, 12.).rgb; diffuseColor.rgb *= mix(vec3(1.), clamp(flFine / max(flMean, vec3(.004)), .35, 2.2), flNear * .75);
+        vec2 flX = dFdx(vMapUv) * uVary.w, flY = dFdy(vMapUv) * uVary.w; if (flNear > 0.) { vec3 flFine = textureGrad(map, vMapUv * uVary.w + .37, flX, flY).rgb, flMean = textureLod(map, vMapUv, 12.).rgb; diffuseColor.rgb *= mix(vec3(1.), clamp(flFine / max(flMean, vec3(.004)), .35, 2.2), flNear * .75); }
       #endif`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       #ifdef USE_NORMALMAP_TANGENTSPACE
-        normal = normalize(normal + tbn * vec3((texture2D(normalMap, vNormalMapUv * uVary.w + .37).xy * 2. - 1.) * flNear * .8, 0.));
+        vec2 flNX = dFdx(vNormalMapUv) * uVary.w, flNY = dFdy(vNormalMapUv) * uVary.w; if (flNear > 0.) normal = normalize(normal + tbn * vec3((textureGrad(normalMap, vNormalMapUv * uVary.w + .37, flNX, flNY).xy * 2. - 1.) * flNear * .8, 0.));
       #endif`);
   };
   return material;

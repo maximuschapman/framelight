@@ -37,6 +37,7 @@ look.apply(mesh);            // after vary, never before
 - `noise2(x, z, seed)` shapes land. Put `NOISE` in your own shader for `flNoise`, `flLayers` and `flCells`.
 - A 512 surface takes a moment to make. Do it behind the loading screen, not during play.
 - Bare ground is the first thing players notice. Give it stones and close-up grain: `makeSurface({ size: 1024, stones: 1500, stoneSize: .02 })` with `vary(ground, { detail: 5 })`. Then scatter real pebbles and grass where the player walks, as `InstancedMesh` or `Crowd`, and darken the ground along the water. `kit/lake.js` does all of this.
+- Ground fills the screen, so its cost counts most. Use anisotropic filtering of 4, not 8 or 16, and draw what covers it, such as water, first (`Mirror` does). In the lake demo these two took about a third off the frame, measured without a graphics card.
 - Photographs still look better close up. Use noise for what is far, small or varied, and `vary` on top of photographs.
 
 ## Normal maps
@@ -122,5 +123,5 @@ fire.update(dt);                                                    // each fram
 Smooth flames that fold and tear, twigs that glow from inside, and random cracks that flash and throw sparks. It lights what is near it.
 
 - `colors` is hot, middle, cool: blue and violet make a magic fire.
-- `detail: 130` gives about 270,000 triangles, for a fire seen up close. The default of 64 has a quarter of that. For fires far away use 30 to 40.
+- `detail: 130` gives about 270,000 triangles, for a fire seen up close. The default of 64 has a quarter of that. Tiers 0 and 1 draw every second step, which is a quarter again. For fires far away use 30 to 40.
 - `fire.crack(1)` makes one big crack, for when something lands in it. `fire.sound(true)` adds the sound; browsers only allow it after a tap or a click. For a natural fire use `sparks` and `smoke` from `particles.js`.
