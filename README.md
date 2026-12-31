@@ -1,2 +1,50 @@
-# framelight
-Claude Code plugin that makes 3D games look better and run smoother: lighting, reflections, sun shafts and lag fixes. Includes a ready-made three.js kit, plus guides for Unity, Unreal and Godot.
+# Framelight
+
+A Claude Code plugin that helps you make any 3D game look good and run smoothly: cities, forests, dungeons, racing tracks, snow. It scales from PC and console quality down to phones.
+
+![Three scenes: on the left rough prototypes with flat colours and boxes, on the right a rainy city at night, the same street at sunset, and a snowy village](docs/compare.jpg)
+
+*Before: rough prototypes, as most games start, with flat colours, simple shapes and no shadows. After: the same places and cameras once the skill's steps are done. That includes photo textures and better models as well as the kit's lighting, so not all of the difference comes from the lighting alone. All "after" pictures are drawn live by the kit in a browser, on its ultra tier.*
+
+## What you get
+
+- **`game-graphics`**: a step-by-step way to light a game at any time of day. Soft shadows, bounce light, reflections, sun shafts, HDR sky and haze, temporal anti-aliasing, bloom, auto exposure, ACES and motion blur.
+- **`game-performance`**: finds out why a game lags and fixes it, with measurements before and after.
+- **A three.js kit**: ready code for all of the above, with resolution that adapts to the device.
+- **Notes for Unity, Unreal and Godot**: which settings give the same look.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add maximuschapman/framelight
+/plugin install framelight@framelight
+```
+
+Then ask for what you want, for example:
+
+- "Make my racing game look like a wet city at night"
+- "Give my forest level late afternoon light"
+- "My game lags on phones, find out why"
+
+Or call a skill by name: `/framelight:game-graphics` or `/framelight:game-performance`.
+
+## Try the demo
+
+```
+cd skills/game-graphics/kit
+python3 -m http.server 8080
+```
+
+Open http://localhost:8080/city.html (a city street, with night, sunset, overcast and noon) or http://localhost:8080/demo.html (a snowy village). Drag to look around. A button switches between before and after.
+
+## Good to know
+
+- The kit is tested with three.js r180 in Chromium, on a computer without a graphics card. Its speed has not been measured on a real graphics card, console or phone yet.
+- The Unity, Unreal and Godot notes are guidance. There is no ready code for those engines.
+- The scenes are examples. Your game does not need snow, roads or a city to use the kit.
+
+## Licence
+
+MIT. The photo textures in `skills/game-graphics/kit/demo-assets` come from ambientCG and Poly Haven and are CC0; the branch picture was made for this project.

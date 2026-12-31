@@ -1,0 +1,8 @@
+{
+  "name": "framelight",
+  "description": "Graphics and performance skills for game developers",
+  "owner": { "name": "Framelight" },
+  "plugins": [
+    { "name": "framelight", "source": "./", "description": "Makes any 3D game look good and run smoothly, from PC to phones. Skills, a drop-in three.js kit and a measuring script." }
+  ]
+}
