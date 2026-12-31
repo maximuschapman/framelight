@@ -1,6 +1,6 @@
 ---
 name: game-graphics
-description: Upgrades the lighting and rendering of a game - one main light with soft shadows, bounce light and ambient occlusion, HDR sky and haze, reflections, sun shafts, temporal anti-aliasing, PBR textures, light through skin, leaves or snow, HDRI skies, procedural noise, planar mirrors and glass-like water, detailed ground, abstract fire, particles such as snow, rain and sparks, colour grading, ACES tone mapping, auto exposure, bloom and motion blur, for any setting, time of day and genre - without breaking gameplay or the frame rate. Use when someone wants a game to look better, more realistic, cinematic or less flat, asks for better lighting, shadows, sky, water, weather, fog, bloom or tone mapping, or starts a 3D game that should look good. Has ready code for three.js and notes for Unity, Unreal and Godot.
+description: Upgrades the lighting and rendering of a game - one main light with soft shadows, bounce light and ambient occlusion, HDR sky and haze, reflections, sun shafts, temporal anti-aliasing, PBR textures, light through skin, leaves or snow, HDRI skies, procedural noise, planar mirrors and glass-like water, detailed ground, abstract fire, particles such as snow, rain and sparks, colour grading, ACES tone mapping, auto exposure, bloom and motion blur, for any setting, time of day and genre - without breaking gameplay or the frame rate. Use when someone wants a game to look better, more realistic, cinematic or less flat, asks for better lighting, shadows, sky, water, fire, ground, grass, weather, fog, bloom or tone mapping, or starts a 3D game that should look good. Has ready code for three.js and notes for Unity, Unreal and Godot.
 ---
 
 # Game graphics
@@ -18,7 +18,7 @@ Good lighting does more for a game than more detail. This skill gives a scene on
 
 ## 1. Inspect
 
-Find the engine and version, the render path, how materials and textures are loaded, what the camera does, and which devices matter. Pick three to five fixed viewpoints (wide, close, into the sun, in shade, busiest place). Take "before" pictures and measure them with the `game-performance` skill. Say in a few lines what you will change, then begin.
+Find the engine and version, the render path, how materials and textures are loaded, what the camera does, and which devices matter. Pick three to five fixed viewpoints (wide, close, into the sun, in shade, busiest place). Take "before" pictures and measure them with the `game-performance` skill. List any water, fire, ground, grass, weather and smoke you find. Say in a few lines what you will change, then begin.
 
 ## 2. Light, in this order
 
@@ -36,13 +36,17 @@ Each step depends on the one before, so do not start with bloom.
 
 Read `references/lighting.md` for numbers, common faults and how to recognise them in a picture. Read `references/techniques.md` when someone asks for noise, normal or roughness maps, an HDRI sky, planar reflection, particles or a colour grade: it has the steps, the cost of each and what to turn off first.
 
-## 3. Apply it
+## 3. Water, fire, ground and weather
 
-- **three.js:** use the kit in `kit/`. Copy `look.js`, `shaders.js`, `bake.js` and `smooth.js` (and, if needed, `terrain.js` for roads or mountains, `noise.js` for surfaces without files, `mirror.js` for a lake or glass-still water, `fire.js` for an abstract fire, `particles.js` for weather and fire) into the project and follow `references/threejs-kit.md`. Two working examples go from rough prototype to finished scene: `kit/city.html` (a city street at four times of day, in rain or dry) and `kit/demo.html` (a snowy village). A third, `kit/lake.html`, shows glass-still water, detailed ground, an abstract fire, noise surfaces, particles, sky photos and grades.
+If the game has any of these, upgrade them as part of the job, without waiting to be asked for each one: calm water becomes a strong, tinted, gently rippling mirror, fire becomes smooth, crackling flames with sparks and light, and bare ground gets stones, pebbles and grass. Follow `references/elements.md`. It says what to use for each, how to keep the gameplay untouched, and what to build in Unity, Unreal and Godot. If the person asked for only one thing, do that one and offer the rest.
+
+## 4. Apply it
+
+- **three.js:** use the kit in `kit/`. Copy `look.js`, `shaders.js`, `bake.js` and `smooth.js` (and, if needed, `terrain.js` for roads or mountains, `noise.js` for surfaces without files, `ground.js` for soil, pebbles and grass, `mirror.js` for water, `fire.js` for fire, `particles.js` for weather and smoke; `mirror.js`, `ground.js` and `fire.js` also need `noise.js`, `mirror.js` needs `ground.js`, and `fire.js` needs `particles.js`) into the project and follow `references/threejs-kit.md`. Two working examples go from rough prototype to finished scene: `kit/city.html` (a city street at four times of day, in rain or dry) and `kit/demo.html` (a snowy village). A third, `kit/lake.html`, shows glass-still water, detailed ground, an abstract fire, noise surfaces, particles, sky photos and grades.
 - **Unity, Unreal, Godot:** read `references/engines.md` for the matching settings.
 - **Anything else:** port the GLSL in `kit/shaders.js`. It is plain and has no dependencies.
 
-## 4. Check
+## 5. Check
 
 - Same viewpoints, before and after, side by side. If the game runs on phones, look at them at phone size as well.
 - Look for: grey blacks, white ground or sky with no colour, shadows that swim when the camera moves, objects that seem to float, visible tiling, haze that hides the game, text that is hard to read on the new background.

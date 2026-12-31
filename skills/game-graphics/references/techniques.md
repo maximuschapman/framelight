@@ -36,7 +36,7 @@ look.apply(mesh);            // after vary, never before
 - `stretch: [5, 1]` with `ridged` is bark. `stretch: [1, 14]` is planks or brushed metal.
 - `noise2(x, z, seed)` shapes land. Put `NOISE` in your own shader for `flNoise`, `flLayers` and `flCells`.
 - A 512 surface takes a moment to make. Do it behind the loading screen, not during play.
-- Bare ground is the first thing players notice. Give it stones and close-up grain: `makeSurface({ size: 1024, stones: 1500, stoneSize: .02 })` with `vary(ground, { detail: 5 })`. Then scatter real pebbles and grass where the player walks, as `InstancedMesh` or `Crowd`, and darken the ground along the water. `kit/lake.js` does all of this.
+- Bare ground is the first thing players notice. `richGround`, `pebbles` and `grass` in `ground.js` give it stones, close-up grain, a wet edge along the water and things growing on it.
 - Ground fills the screen, so its cost counts most. Use anisotropic filtering of 4, not 8 or 16, and draw what covers it, such as water, first (`Mirror` does). In the lake demo these two took about a third off the frame, measured without a graphics card.
 - Photographs still look better close up. Use noise for what is far, small or varied, and `vary` on top of photographs.
 

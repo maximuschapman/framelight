@@ -3,6 +3,7 @@
 // look.render() keeps it up to date. It costs up to another drawing of the scene: use one, and only where the player looks at it.
 import * as THREE from 'three';
 import { makeSurface } from './noise.js';
+import { SMALL } from './ground.js';
 
 // Calm water with a strong reflection that still reads as water: a cool tint, and soft ripples that wander over it in patches, with still water between them. For a flat mesh that faces up.
 // breeze: 0 is glass, .35 a quiet evening, 1 a light wind. shine: how strong the reflection is. tint: what the water does to the colours in it.
@@ -12,7 +13,7 @@ export function glassWater(look, mesh, { color = '#06161a', tint = '#d3eef0', br
     vec2 flW = vLook.xz; float flGust = .5 + .5 * sin(flW.x * .16 + 2. * sin(flW.y * .21 + uClock * .07) + uClock * .11); flGust = .16 + .84 * smoothstep(.35, .95, flGust);
     vec2 flR = texture2D(tWave, flW / vec2(5.2, 3.4) + uClock * vec2(.016, .024)).xy + texture2D(tWave, flW.yx / vec2(6.1, 9.7) - uClock * vec2(.013, .009)).yx - 1.;
     normal = normalize(mat3(viewMatrix) * vec3(-flR.x * uWind * flGust * .2, 1., -flR.y * uWind * flGust * .2));`); };
-  const mirror = new Mirror(look, mesh, { shine: .8, size: .6, minTier: 0, tint, ...o }); mirror.clock = clock; mirror.wind = wind; return mirror; // mirror.wind.value changes the breeze later
+  const mirror = new Mirror(look, mesh, { shine: .8, size: .6, minTier: 0, tint, ...o }); mirror.clock = clock; mirror.wind = wind; mirror.skip(SMALL); return mirror; // mirror.wind.value changes the breeze later
 }
 
 export class Mirror {

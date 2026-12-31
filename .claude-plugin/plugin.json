@@ -1,7 +1,7 @@
 {
   "name": "framelight",
-  "version": "0.4.2",
-  "description": "Makes any 3D game look good and run smoothly, from PC to phones: soft shadows, bounce light, reflections, sun shafts, HDR sky and haze, bloom, auto exposure, ACES, HDRI skies, planar mirrors, glass-like water, particles, procedural noise and colour grades, for any setting and time of day. Includes a drop-in three.js kit and a measuring script.",
+  "version": "0.5.0",
+  "description": "Makes any 3D game look good and run smoothly, from PC to phones: soft shadows, bounce light, reflections, sun shafts, HDR sky and haze, bloom, auto exposure, ACES, HDRI skies, planar mirrors, glass-like water, crackling fire, detailed ground, particles, procedural noise and colour grades, for any setting and time of day. Includes a drop-in three.js kit and a measuring script.",
   "author": { "name": "Framelight contributors" },
   "license": "MIT",
   "keywords": ["games", "graphics", "lighting", "performance", "threejs", "webgl", "pc", "mobile"]

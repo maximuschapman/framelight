@@ -9,6 +9,10 @@ A Claude Code plugin that helps you make any 3D game look good and run smoothly:
 ## What you get
 
 - **`game-graphics`**: a step-by-step way to light a game at any time of day. Soft shadows, bounce light, reflections, sun shafts, HDR sky and haze, temporal anti-aliasing, bloom, auto exposure, ACES and motion blur.
+- **Water, fire and ground for any game**: when your game has a lake, a fire, bare ground, rain or snow, the skill finds them and gives them the look of the lake demo below, and leaves your gameplay alone. Ready code for three.js, building instructions for Unity, Unreal and Godot.
+
+  ![A rough game with flat green ground, plain blue water and an orange cone for a fire, and the same game after: detailed grass, a reflecting pond and a burning camp fire](docs/any-game.jpg)
+
 - **Twelve techniques, explained**: procedural noise, normal maps, roughness maps, ambient occlusion, HDRI sky, soft shadows, planar reflection, subsurface scattering, particles, volumetric light, motion blur and colour grade, with what each one costs.
 - **`game-performance`**: finds out why a game lags and fixes it, with measurements before and after.
 - **A three.js kit**: ready code for all of the above, with resolution that adapts to the device.
@@ -25,6 +29,7 @@ In Claude Code:
 
 Then ask for what you want, for example:
 
+- "Make my game look better": it finds the water, fire, ground and weather by itself
 - "Make my racing game look like a wet city at night"
 - "Give my forest level late afternoon light"
 - "My game lags on phones, find out why"

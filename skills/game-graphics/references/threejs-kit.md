@@ -35,13 +35,14 @@ renderer.setAnimationLoop(t => { /* move things */ trees.update(camera); look.re
 | `wetRoadMaterial` | In `terrain.js`. Asphalt with puddles, and slush if wanted. Use `look.apply(mesh, { reflect: true })` with it |
 | `makeSurface`, `vary` | In `noise.js`. Colour, normal and roughness maps from noise, and patches that hide tiling. `stones` presses gravel into the ground and `detail` keeps it sharp close up. Call `vary` before `look.apply` |
 | `Mirror` | In `mirror.js`. A true mirror for one flat lake, ice or floor |
+| `richGround`, `pebbles`, `grass` | In `ground.js`. Detailed soil in the game's own colour, with loose stones and grass on it |
 | `glassWater` | In `mirror.js`. Calm water with a strong reflection, a cool tint and drifting ripples, in one call. `breeze: 0` makes it glass |
 | `Fire` | In `fire.js`. An abstract camp fire with smooth flames, glowing twigs, crackling sparks, light and sound |
 | `Particles` | In `particles.js`. Snow, rain, dust, sparks and smoke |
 | `Lamps` | In `smooth.js`. Hundreds of street lamps, torches or signs from a small pool of real lights |
 | `Crowd` | Many copies with levels of detail. Skips what is out of view |
 
-How to use the last few, with examples and limits: `techniques.md`.
+How to use the last few, with examples and limits: `techniques.md`. What to do with the water, fire and ground a game already has: `elements.md`.
 
 ## Tiers
 
