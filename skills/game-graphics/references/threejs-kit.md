@@ -33,8 +33,10 @@ renderer.setAnimationLoop(t => { /* move things */ trees.update(camera); look.re
 | `bakeHeightfield` | Sun, sky and bounce for a height map. Run it behind a loading screen, or save the result as a picture |
 | `snowRockMaterial` | In `terrain.js`. Ground with snow on the flat and photo rock on the steep. Use `look.apply(mesh, { snow: true })` with it |
 | `wetRoadMaterial` | In `terrain.js`. Asphalt with puddles, and slush if wanted. Use `look.apply(mesh, { reflect: true })` with it |
-| `makeSurface`, `vary` | In `noise.js`. Colour, normal and roughness maps from noise, and patches that hide tiling. Call `vary` before `look.apply` |
+| `makeSurface`, `vary` | In `noise.js`. Colour, normal and roughness maps from noise, and patches that hide tiling. `stones` presses gravel into the ground and `detail` keeps it sharp close up. Call `vary` before `look.apply` |
 | `Mirror` | In `mirror.js`. A true mirror for one flat lake, ice or floor |
+| `glassWater` | In `mirror.js`. Water as still as glass, in one call |
+| `Fire` | In `fire.js`. An abstract camp fire with smooth flames, glowing twigs, crackling sparks, light and sound |
 | `Particles` | In `particles.js`. Snow, rain, dust, sparks and smoke |
 | `Lamps` | In `smooth.js`. Hundreds of street lamps, torches or signs from a small pool of real lights |
 | `Crowd` | Many copies with levels of detail. Skips what is out of view |

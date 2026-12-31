@@ -3,11 +3,14 @@
 // look.render() keeps it up to date. It costs up to another drawing of the scene: use one, and only where the player looks at it.
 import * as THREE from 'three';
 
+// Water as still as glass: look.apply() and new Mirror() in one. Pass { shine, color, size } to change it, or give the mesh's material a faint normal map afterwards for a breath of wind.
+export function glassWater(look, mesh, { color = '#050c0f', ...o } = {}) { mesh.material = new THREE.MeshStandardMaterial({ color, roughness: .03 }); return new Mirror(look, mesh, { shine: .55, size: .6, minTier: 0, ...o }); }
+
 export class Mirror {
-  // normal: which way the surface faces. size: sharpness against the main picture. depth: metres to what is mirrored, sets how far ripples bend it. minTier: below this quality tier only the sky is mirrored.
-  constructor(look, mesh, { normal = [0, 1, 0], size = .5, depth = 12, minTier = 1 } = {}) {
+  // normal: which way the surface faces. size: sharpness against the main picture. depth: metres to what is mirrored, sets how far ripples bend it. minTier: below this quality tier only the sky is mirrored. shine: 0 mirrors as real water does, weakly when you look straight down; 1 is a perfect mirror from every side.
+  constructor(look, mesh, { normal = [0, 1, 0], size = .5, depth = 12, minTier = 1, shine = 0 } = {}) {
     Object.assign(this, { look, mesh, size, minTier }); this.n = new THREE.Vector3(...normal).normalize(); this.p = new THREE.Vector3(); this.cam = new THREE.PerspectiveCamera(); this.frustum = new THREE.Frustum(); this.m = new THREE.Matrix4(); this.plane = new THREE.Plane(); this.a = new THREE.Vector3(); this.b = new THREE.Vector3(); this.q = new THREE.Vector4();
-    this.uniforms = { tMirror: { value: null }, uMirrorVP: { value: new THREE.Matrix4() }, uMirrorN: { value: this.n }, uMirror: { value: new THREE.Vector3(0, 1, depth) } }; // x on, y blur in pixels for full roughness, z depth
+    this.uniforms = { tMirror: { value: null }, uMirrorVP: { value: new THREE.Matrix4() }, uMirrorN: { value: this.n }, uMirror: { value: new THREE.Vector4(0, 1, depth, shine) } }; // x on, y blur in pixels for full roughness, z depth, w shine
     look.mirrors.push(this); look.apply(mesh, { mirror: this });
   }
   render() {

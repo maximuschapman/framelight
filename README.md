@@ -28,6 +28,13 @@ Then ask for what you want, for example:
 - "Make my racing game look like a wet city at night"
 - "Give my forest level late afternoon light"
 - "My game lags on phones, find out why"
+- "There is not much detail on the ground, add stones, pebbles and grass"
+- "Make the water reflect like glass"
+- "Make the fire and the twigs in it abstract"
+- "Make the fire smooth and crackling, with sparks flying out"
+- "Add falling snow, or rain at night"
+- "Light my scene with this HDRI sky photo"
+- "Give the whole game a golden colour grade"
 
 Or call a skill by name: `/framelight:game-graphics` or `/framelight:game-performance`.
 
@@ -42,7 +49,7 @@ Open one of these and drag to look around:
 
 - http://localhost:8080/city.html: a city street, with night, sunset, overcast and noon
 - http://localhost:8080/demo.html: a snowy village
-- http://localhost:8080/lake.html: a lake with a camp fire, made without picture files. Change the light, weather and colour grade, or open your own `.hdr` sky
+- http://localhost:8080/lake.html: a glass-still lake with an abstract camp fire, made without picture files. Change the light, weather and colour grade, or open your own `.hdr` sky
 
 The first two have a button that switches between before and after.
 

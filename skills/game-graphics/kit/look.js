@@ -120,7 +120,7 @@ export class Look {
           const vec3 S = vec3(${scatter.map(x => x.toFixed(3))}); // how far each colour travels under the surface
           reflectedLight.directDiffuse += SNOW_AMOUNT * full * (clamp((ndl + S) / (1. + S), 0., 1.) - max(ndl, 0.)) * mix(1., lit, step(.05, ndl));
           ${snow ? 'reflectedLight.directSpecular += SNOW_AMOUNT * uSunColor * lit * glitter(vLook, nW, vW, uPixel) * 2.2;' : ''}` : ''}
-          reflectedLight.directDiffuse *= baked.r; reflectedLight.directSpecular *= baked.r;
+          reflectedLight.directDiffuse *= baked.r; reflectedLight.directSpecular = min(reflectedLight.directSpecular * baked.r, vec3(4000.)); // the sun in a perfect mirror is too bright for half floats, and would leave black dots
           reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * baked.g + diffuseColor.rgb * uSunColor * RECIPROCAL_PI * baked.b; reflectedLight.indirectSpecular *= baked.g;
           ${reflect ? `if (uFrame.y > .5 && material.roughness < .6) {
             mat3 toWorld = transpose(mat3(viewMatrix)); vec3 nR = toWorld * normal, vR = normalize(cameraPosition - vLook); float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 5.588238 * uFrame.x, vec2(.06711056, .00583715)))), j2 = fract(j * 57.31);
@@ -130,7 +130,7 @@ export class Look {
           }` : ''}
           ${mirror ? `if (uMirror.x > .5) {
             mat3 toWorld = transpose(mat3(viewMatrix)); vec3 nR = normalize(toWorld * normal), vR = normalize(cameraPosition - vLook), F = material.specularColor + (max(vec3(1. - material.roughness), material.specularColor) - material.specularColor) * pow(1. - clamp(dot(nR, vR), 0., 1.), 5.);
-            vec4 hit = mirrored(vLook, reflect(-vR, nR), material.roughness); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, hit.rgb * F, hit.a);
+            F = mix(F, vec3(1.), uMirror.w); vec4 hit = mirrored(vLook, reflect(-vR, nR), material.roughness); reflectedLight.indirectSpecular = mix(reflectedLight.indirectSpecular, hit.rgb * F, hit.a);
           }` : ''}`)
         .replace('#include <fog_fragment>', 'gl_FragColor.rgb = haze(gl_FragColor.rgb, vLook, cameraPosition);');
     };

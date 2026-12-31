@@ -17,7 +17,7 @@ What each one does for the picture, where it is in the three.js kit, and what it
 | 11 | Motion blur | Smooth, camera-like movement | `Look`, `shutter` | Low |
 | 12 | Colour grade | One mood over everything. Always last | `look.setGrade` | Almost none |
 
-`kit/lake.html` shows 1, 2, 3, 5, 7, 9 and 12 together, without a single picture file.
+`kit/lake.html` shows 1, 2, 3, 5, 7, 9 and 12 together, without a single picture file. Its fire is an abstract one, made of smooth folds: see the end of this page.
 
 If the frame is over budget, turn these off first: 7, 10, then large smoke from 9.
 
@@ -36,6 +36,7 @@ look.apply(mesh);            // after vary, never before
 - `stretch: [5, 1]` with `ridged` is bark. `stretch: [1, 14]` is planks or brushed metal.
 - `noise2(x, z, seed)` shapes land. Put `NOISE` in your own shader for `flNoise`, `flLayers` and `flCells`.
 - A 512 surface takes a moment to make. Do it behind the loading screen, not during play.
+- Bare ground is the first thing players notice. Give it stones and close-up grain: `makeSurface({ size: 1024, stones: 1500, stoneSize: .02 })` with `vary(ground, { detail: 5 })`. Then scatter real pebbles and grass where the player walks, as `InstancedMesh` or `Crowd`, and darken the ground along the water. `kit/lake.js` does all of this.
 - Photographs still look better close up. Use noise for what is far, small or varied, and `vary` on top of photographs.
 
 ## Normal maps
@@ -78,6 +79,7 @@ const mirror = new Mirror(look, lake, { depth: 14 });   // in place of look.appl
 
 - The mesh must be flat. Set `normal` if it does not face up. Give it a low roughness and a gentle, slowly moving normal map.
 - In the lake demo it added about a quarter to the frame time, measured without a graphics card. A scene with more objects pays more, so measure yours.
+- Still water, like glass: `const mirror = glassWater(look, lake)`, also in `mirror.js`. It sets the material as well. `shine` runs from 0 (real water, weak when you look down) to 1 (a perfect mirror); `glassWater` uses 0.55. It works from tier 0, so check it on old phones, or pass `minTier: 1`.
 - Use one. For puddles, wet roads and cars, `look.apply(o, { reflect: true })` is cheaper and good enough.
 - Save time with `size: .35`, or put small things on a layer that the mirror skips: `small.layers.set(1); camera.layers.enable(1); mirror.skip(1)`.
 - It switches itself off below tier 1, when out of view, and when the camera is under the surface. The sky is still mirrored then.
@@ -108,3 +110,17 @@ look.setGrade({ warmth: .15, contrast: 1.05, shadows: [0, .01, .02] });
 - Do it last. A grade cannot repair bad light, and it hides the fault while you look for it.
 - Keep it small: contrast 0.9-1.1, saturation 0.8-1.1. Compare with `neutral` often.
 - Check that enemies, pickups and text can still be told apart, also for colour-blind players.
+
+## Abstract fire
+
+```js
+import { Fire } from './fire.js';
+const fire = new Fire(look, { position: [0, 0, 0], size: 1, crackle: 2.6 });
+fire.update(dt);                                                    // each frame
+```
+
+Smooth flames that fold and tear, twigs that glow from inside, and random cracks that flash and throw sparks. It lights what is near it.
+
+- `colors` is hot, middle, cool: blue and violet make a magic fire.
+- `detail: 130` gives about 270,000 triangles, for a fire seen up close. The default of 64 has a quarter of that. For fires far away use 30 to 40.
+- `fire.crack(1)` makes one big crack, for when something lands in it. `fire.sound(true)` adds the sound; browsers only allow it after a tap or a click. For a natural fire use `sparks` and `smoke` from `particles.js`.

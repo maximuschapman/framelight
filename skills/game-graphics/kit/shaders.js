@@ -149,7 +149,7 @@ vec4 traceScreen(vec3 p, vec3 d, float jitter) {
 }`;
 // The scene drawn again from under a flat surface. Ripples turn the ray, and it is looked up where it would be after uMirror.z metres.
 export const MIRROR = /* glsl */`
-uniform sampler2D tMirror; uniform mat4 uMirrorVP; uniform vec3 uMirrorN, uMirror;
+uniform sampler2D tMirror; uniform mat4 uMirrorVP; uniform vec3 uMirrorN; uniform vec4 uMirror;
 vec4 mirrored(vec3 p, vec3 d, float rough) {
   d = normalize(d + uMirrorN * max(0., .001 - dot(d, uMirrorN))); vec4 c = uMirrorVP * vec4(p + d * uMirror.z + uMirrorN * length(p - cameraPosition) * uPixel * 3., 1.); // a hair up, or the shore line picks up the empty space below it
   if (c.w <= 0.) return vec4(0.);
@@ -190,6 +190,7 @@ void main() {
   vec4 now = texture2D(t, v); vec3 c = now.rgb, tint = clamp(c / (dot(c, vec3(.3, .5, .2)) + .6), 0., 1.2), add = g.rgb * tint * .55 + air, lo = vec3(1e4), hi = vec3(-1e4), n = ycc(squash(c * g.a + add));
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec3 q = ycc(squash(texture2D(t, v + vec2(i, j) * e).rgb * g.a + add)); lo = min(lo, q); hi = max(hi, q); }
   vec4 was = uRe * vec4(p, 1.); vec2 u = was.xy / was.w * .5 + .5; float keep = u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1. ? 0. : k * (1. - .9 * quick * clamp(now.a - 1., 0., 1.));
-  vec3 mid = (lo + hi) * .5, half_ = (hi - lo) * .5 + .004, old = ycc(squash(sharpRead(h, u))), off = old - mid; vec3 a = abs(off / half_); float m = max(a.x, max(a.y, a.z)); if (m > 1.) old = mid + off / m;
+  vec3 mid = (lo + hi) * .5, half_ = (hi - lo) * .5 + .004, was_ = sharpRead(h, u); if (quick > .5) { vec3 b = texture2D(h, u).rgb; was_ = mix(was_, b, step(b * .25, abs(was_ - b))); } // the sharp filter dips to black beside a spark
+  vec3 old = ycc(squash(was_)), off = old - mid, a = abs(off / half_); float m = max(a.x, max(a.y, a.z)); if (m > 1.) old = mid + off / m;
   gl_FragColor = vec4(undo(rgb(mix(n, old, keep))), min(D, 6e4));
 }`;

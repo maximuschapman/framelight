@@ -1,6 +1,6 @@
 ---
 name: game-graphics
-description: Upgrades the lighting and rendering of a game - one main light with soft shadows, bounce light and ambient occlusion, HDR sky and haze, reflections, sun shafts, temporal anti-aliasing, PBR textures, light through skin, leaves or snow, HDRI skies, procedural noise, planar mirrors, particles such as snow, rain and sparks, colour grading, ACES tone mapping, auto exposure, bloom and motion blur, for any setting, time of day and genre - without breaking gameplay or the frame rate. Use when someone wants a game to look better, more realistic, cinematic or less flat, asks for better lighting, shadows, sky, water, weather, fog, bloom or tone mapping, or starts a 3D game that should look good. Has ready code for three.js and notes for Unity, Unreal and Godot.
+description: Upgrades the lighting and rendering of a game - one main light with soft shadows, bounce light and ambient occlusion, HDR sky and haze, reflections, sun shafts, temporal anti-aliasing, PBR textures, light through skin, leaves or snow, HDRI skies, procedural noise, planar mirrors and glass-like water, detailed ground, abstract fire, particles such as snow, rain and sparks, colour grading, ACES tone mapping, auto exposure, bloom and motion blur, for any setting, time of day and genre - without breaking gameplay or the frame rate. Use when someone wants a game to look better, more realistic, cinematic or less flat, asks for better lighting, shadows, sky, water, weather, fog, bloom or tone mapping, or starts a 3D game that should look good. Has ready code for three.js and notes for Unity, Unreal and Godot.
 ---
 
 # Game graphics
@@ -29,7 +29,7 @@ Each step depends on the one before, so do not start with bloom.
 3. **Soft shadows.** One tight map round the player, moved in whole texels so edges do not crawl. Use baked light beyond it.
 4. **Baked bounce light and occlusion.** Store sun visibility, open sky and bounced light once. It costs one texture read and reaches the horizon. Where there is no height map (streets, forests, rooms), set how open the sky is there. Skipping this is the usual reason a street looks flat by day.
 5. **HDR sky and haze.** The haze takes its colour from the sky in that direction, thins with height, and loses blue first. This gives distance.
-6. **Materials.** Photographed PBR sets with normal and roughness maps, at one believable scale. Break up tiling with a second, larger scale or with noise. Give skin, leaves, wax and snow some light through the surface. Wet or polished ground should mirror the scene. One flat lake or floor can have a true mirror.
+6. **Materials.** Photographed PBR sets with normal and roughness maps, at one believable scale. Break up tiling with a second, larger scale or with noise. Give skin, leaves, wax and snow some light through the surface. Wet or polished ground should mirror the scene. One flat lake or floor can have a true mirror. Never leave the ground bare near the player: stones, grain close up, pebbles, grass.
 7. **PC and console extras.** Once the rest is right: temporal anti-aliasing, screen-space reflections, sun shafts, one bounce of coloured light and a second, wide shadow map. Skip these on phones.
 8. **Air.** Snow, rain, dust, sparks or smoke, where the place calls for it. Few and small beats many and large.
 9. **Finish.** Bloom from the real HDR values with no threshold and a small mix (5-10%), auto exposure eased over about a second, ACES, a light vignette, then camera motion blur with a 1/60 s shutter. If players notice the bloom or the blur, there is too much. A light colour grade comes last of all.
@@ -38,7 +38,7 @@ Read `references/lighting.md` for numbers, common faults and how to recognise th
 
 ## 3. Apply it
 
-- **three.js:** use the kit in `kit/`. Copy `look.js`, `shaders.js`, `bake.js` and `smooth.js` (and, if needed, `terrain.js` for roads or mountains, `noise.js` for surfaces without files, `mirror.js` for a lake, `particles.js` for weather and fire) into the project and follow `references/threejs-kit.md`. Two working examples go from rough prototype to finished scene: `kit/city.html` (a city street at four times of day, in rain or dry) and `kit/demo.html` (a snowy village). A third, `kit/lake.html`, shows the mirror, noise surfaces, particles, sky photos and grades.
+- **three.js:** use the kit in `kit/`. Copy `look.js`, `shaders.js`, `bake.js` and `smooth.js` (and, if needed, `terrain.js` for roads or mountains, `noise.js` for surfaces without files, `mirror.js` for a lake or glass-still water, `fire.js` for an abstract fire, `particles.js` for weather and fire) into the project and follow `references/threejs-kit.md`. Two working examples go from rough prototype to finished scene: `kit/city.html` (a city street at four times of day, in rain or dry) and `kit/demo.html` (a snowy village). A third, `kit/lake.html`, shows glass-still water, detailed ground, an abstract fire, noise surfaces, particles, sky photos and grades.
 - **Unity, Unreal, Godot:** read `references/engines.md` for the matching settings.
 - **Anything else:** port the GLSL in `kit/shaders.js`. It is plain and has no dependencies.
 
