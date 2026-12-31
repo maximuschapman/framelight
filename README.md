@@ -9,6 +9,7 @@ A Claude Code plugin that helps you make any 3D game look good and run smoothly:
 ## What you get
 
 - **`game-graphics`**: a step-by-step way to light a game at any time of day. Soft shadows, bounce light, reflections, sun shafts, HDR sky and haze, temporal anti-aliasing, bloom, auto exposure, ACES and motion blur.
+- **Twelve techniques, explained**: procedural noise, normal maps, roughness maps, ambient occlusion, HDRI sky, soft shadows, planar reflection, subsurface scattering, particles, volumetric light, motion blur and colour grade, with what each one costs.
 - **`game-performance`**: finds out why a game lags and fixes it, with measurements before and after.
 - **A three.js kit**: ready code for all of the above, with resolution that adapts to the device.
 - **Notes for Unity, Unreal and Godot**: which settings give the same look.
@@ -37,7 +38,15 @@ cd skills/game-graphics/kit
 python3 -m http.server 8080
 ```
 
-Open http://localhost:8080/city.html (a city street, with night, sunset, overcast and noon) or http://localhost:8080/demo.html (a snowy village). Drag to look around. A button switches between before and after.
+Open one of these and drag to look around:
+
+- http://localhost:8080/city.html: a city street, with night, sunset, overcast and noon
+- http://localhost:8080/demo.html: a snowy village
+- http://localhost:8080/lake.html: a lake with a camp fire, made without picture files. Change the light, weather and colour grade, or open your own `.hdr` sky
+
+The first two have a button that switches between before and after.
+
+![The lake demo at sunset, and at night in the rain](docs/lake.jpg)
 
 ## Good to know
 

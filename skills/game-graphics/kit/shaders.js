@@ -34,6 +34,11 @@ vec3 clouds(vec3 c, vec3 d) {
   return mix(c, mix(shade, bright, exp(-t * 1.5)), n * smoothstep(.01, .16, d.y) * .85);
 }`;
 
+// A photographed sky. full: 1 as seen by the camera, 0 without the sun, for lighting: the sun light already covers it.
+export const PHOTO = /* glsl */`
+uniform sampler2D tSky; uniform vec4 uPhoto;
+vec3 photoSky(vec3 d, float full) { d.y = max(d.y, 0.); d = normalize(d); vec2 u = vec2(fract((atan(d.z, d.x) + uPhoto.y) * .15915494 + .5), asin(clamp(d.y, -1., 1.)) * .31830989 + .5); return min(textureLod(tSky, u, 0.).rgb * uPhoto.z, vec3(mix(uPhoto.w, 90., full))); }`;
+
 export const SNOW = /* glsl */`
 uint pcg(uint v) { uint s = v * 747796405u + 2891336453u; uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u; return (w >> 22u) ^ w; }
 vec3 hash3(ivec2 p) { uint a = pcg(uint(p.x) + pcg(uint(p.y))), b = pcg(a), c = pcg(b); return vec3(a, b, c) / 4294967295.; }
@@ -90,7 +95,7 @@ void main() {
 }`;
 // Occlusion, camera motion blur, bloom, exposure, ACES, vignette and sRGB in one pass: fewer trips through memory on a phone.
 export const FINISH = /* glsl */`
-uniform sampler2D t, b, x, z, o; uniform mat4 uRe, uIP; uniform vec2 res; uniform float shutter, time, aoK, bloomK, gain, vignette;
+uniform sampler2D t, b, x, z, o; uniform mat4 uRe, uIP; uniform vec2 res; uniform float shutter, time, aoK, bloomK, gain, vignette; uniform vec3 white, dark, light; uniform vec2 mood; // the grade
 vec3 aces(vec3 c) {
   const mat3 A = mat3(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777), B = mat3(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602);
   c = A * c; c = (c * (c + .0245786) - .000090537) / (c * (.983729 * c + .4329510) + .238081); return clamp(B * c, 0., 1.);
@@ -103,9 +108,10 @@ void main() {
   vec2 vel = (v - (was.xy / was.w * .5 + .5)) * shutter; float L = length(vel * res), most = .065 * res.y; vel *= min(1., most / max(L, 1e-4)); L = min(L, most);
   if (L > .7) { float j = (ign(gl_FragCoord.xy) - .5) * .8, n = floor(clamp(L * .55, 4., 12.)); vec3 sum = c; for (int i = 0; i < 12; i++) { if (float(i) >= n) break; sum += min(texture2D(t, v + vel * ((float(i) + .5 + j) / n - .5)).rgb, vec3(60.)); } c = sum / (n + 1.); }
   c = mix(c, texture2D(b, v).rgb, bloomK) * texture2D(x, vec2(.5)).r;
-  vec2 g = v - .5; c *= 1. - dot(g, g) * vignette; c = aces(c * gain);
+  vec2 g = v - .5; c *= 1. - dot(g, g) * vignette; c = aces(c * gain * white);
   c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
-  gl_FragColor = vec4(c, 1.);
+  float Y = dot(c, vec3(.2126, .7152, .0722)); c = (mix(vec3(Y), c, mood.y) - .5) * mood.x + .5 + dark * (1. - Y) * (1. - Y) + light * Y * Y; // saturation, contrast, then colour for the dark and the bright parts
+  gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
 }`;
 // The picture is worked out at whatever size the phone can afford, then laid on the full-size screen with a cubic filter, so a busy moment softens instead of turning into blocks.
 export const UPSCALE = /* glsl */`
@@ -141,6 +147,14 @@ vec4 traceScreen(vec3 p, vec3 d, float jitter) {
   }
   return vec4(0.);
 }`;
+// The scene drawn again from under a flat surface. Ripples turn the ray, and it is looked up where it would be after uMirror.z metres.
+export const MIRROR = /* glsl */`
+uniform sampler2D tMirror; uniform mat4 uMirrorVP; uniform vec3 uMirrorN, uMirror;
+vec4 mirrored(vec3 p, vec3 d, float rough) {
+  d = normalize(d + uMirrorN * max(0., .001 - dot(d, uMirrorN))); vec4 c = uMirrorVP * vec4(p + d * uMirror.z + uMirrorN * length(p - cameraPosition) * uPixel * 3., 1.); // a hair up, or the shore line picks up the empty space below it
+  if (c.w <= 0.) return vec4(0.);
+  return vec4(min(textureLod(tMirror, c.xy / c.w * .5 + .5, clamp(log2(max(1., rough * rough * uMirror.y)), 0., 6.)).rgb, vec3(40.)), smoothstep(.65, .4, rough));
+}`;
 // Occlusion, and one bounce of coloured light picked up from what is near on screen: lit windows warm the snow under them.
 export const BOUNCE = DEPTH + /* glsl */`
 uniform sampler2D z, h; uniform vec2 px; uniform float foc, frame, ok; uniform mat4 uRe;
@@ -166,16 +180,16 @@ void main() {
 }`;
 // Puts the parts together and averages them over many frames, each drawn a fraction of a pixel apart: clean edges and quiet noise.
 export const RESOLVE = DEPTH + /* glsl */`
-uniform sampler2D t, z, o, s, h; uniform mat4 uRe; uniform vec2 res; uniform float k;
+uniform sampler2D t, z, o, s, h; uniform mat4 uRe; uniform vec2 res; uniform float k, quick; // quick: 1 when particles.js is in use, whose alpha marks what must not be averaged away
 vec3 squash(vec3 c) { return c / (1. + max(c.r, max(c.g, c.b))); } vec3 undo(vec3 c) { return c / max(1. - max(c.r, max(c.g, c.b)), 1e-3); }
 vec3 ycc(vec3 c) { return vec3(dot(c, vec3(.25, .5, .25)), dot(c, vec3(.5, 0., -.5)), dot(c, vec3(-.25, .5, -.25))); } vec3 rgb(vec3 c) { return vec3(c.x + c.y - c.z, c.x + c.z, c.x - c.y - c.z); }
 vec3 sharpRead(sampler2D t, vec2 u) { vec2 p = u * res, c = floor(p - .5) + .5, f = p - c, a = f * (-.5 + f * (1. - .5 * f)), b = 1. + f * f * (-2.5 + 1.5 * f), d = f * (.5 + f * (2. - 1.5 * f)), e = f * f * (-.5 + .5 * f), m = b + d, q = (c + d / m) / res, l = (c - 1.) / res, r = (c + 2.) / res; float w0 = m.x * a.y, w1 = a.x * m.y, w2 = m.x * m.y, w3 = e.x * m.y, w4 = m.x * e.y; return max((texture2D(t, vec2(q.x, l.y)).rgb * w0 + texture2D(t, vec2(l.x, q.y)).rgb * w1 + texture2D(t, q).rgb * w2 + texture2D(t, vec2(r.x, q.y)).rgb * w3 + texture2D(t, vec2(q.x, r.y)).rgb * w4) / (w0 + w1 + w2 + w3 + w4), 0.); }
 void main() {
   vec2 e = 1. / res; vec3 p = viewAt(z, v); float D = -p.z, W = 0.; vec4 g = vec4(0.); vec3 air = vec3(0.);
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 u = v + vec2(i, j) * e * 2.; float w = exp(-abs(-viewAt(z, u).z - D) / (.02 * D + .05)) + 1e-3; g += texture2D(o, u) * w; air += texture2D(s, u).rgb * w; W += w; } g /= W; air /= W;
-  vec3 c = texture2D(t, v).rgb, tint = clamp(c / (dot(c, vec3(.3, .5, .2)) + .6), 0., 1.2), add = g.rgb * tint * .55 + air, lo = vec3(1e4), hi = vec3(-1e4), n = ycc(squash(c * g.a + add));
+  vec4 now = texture2D(t, v); vec3 c = now.rgb, tint = clamp(c / (dot(c, vec3(.3, .5, .2)) + .6), 0., 1.2), add = g.rgb * tint * .55 + air, lo = vec3(1e4), hi = vec3(-1e4), n = ycc(squash(c * g.a + add));
   for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec3 q = ycc(squash(texture2D(t, v + vec2(i, j) * e).rgb * g.a + add)); lo = min(lo, q); hi = max(hi, q); }
-  vec4 was = uRe * vec4(p, 1.); vec2 u = was.xy / was.w * .5 + .5; float keep = u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1. ? 0. : k;
+  vec4 was = uRe * vec4(p, 1.); vec2 u = was.xy / was.w * .5 + .5; float keep = u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1. ? 0. : k * (1. - .9 * quick * clamp(now.a - 1., 0., 1.));
   vec3 mid = (lo + hi) * .5, half_ = (hi - lo) * .5 + .004, old = ycc(squash(sharpRead(h, u))), off = old - mid; vec3 a = abs(off / half_); float m = max(a.x, max(a.y, a.z)); if (m > 1.) old = mid + off / m;
   gl_FragColor = vec4(undo(rgb(mix(n, old, keep))), min(D, 6e4));
 }`;

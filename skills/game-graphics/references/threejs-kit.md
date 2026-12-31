@@ -24,6 +24,8 @@ renderer.setAnimationLoop(t => { /* move things */ trees.update(camera); look.re
 | `Look` | Sun, sky, ambient light from the sky, haze, bloom, exposure, occlusion, motion blur, ACES, upscaling |
 | `look.apply(object, { reflect, scatter, snow })` | Prepares standard, physical, Phong and Lambert materials. Call it again for anything added later. Apply special objects first, then the whole scene |
 | `look.setTime(name, changes)` | Sun, sky, shade and exposure for a time of day. Pass your own object for an alien planet or a cave: see `TIMES` in `look.js` |
+| `look.setSkyPhoto(texture, changes)` | A photographed HDR sky. Lights the scene, places the sun and colours the haze |
+| `look.setGrade(name)` | Colour grade: `neutral`, `golden`, `cold`, `film`, `faded`, or your own numbers |
 | `look.setOpen(sky, bounce)` | How much sky is open where there is no height map |
 | `look.setSun(direction)` | New time of day. Bake again as well |
 | `look.setTier(0-3)`, `look.setScale(k)` | Quality tier and sharpness. `Governor` calls these |
@@ -31,8 +33,13 @@ renderer.setAnimationLoop(t => { /* move things */ trees.update(camera); look.re
 | `bakeHeightfield` | Sun, sky and bounce for a height map. Run it behind a loading screen, or save the result as a picture |
 | `snowRockMaterial` | In `terrain.js`. Ground with snow on the flat and photo rock on the steep. Use `look.apply(mesh, { snow: true })` with it |
 | `wetRoadMaterial` | In `terrain.js`. Asphalt with puddles, and slush if wanted. Use `look.apply(mesh, { reflect: true })` with it |
+| `makeSurface`, `vary` | In `noise.js`. Colour, normal and roughness maps from noise, and patches that hide tiling. Call `vary` before `look.apply` |
+| `Mirror` | In `mirror.js`. A true mirror for one flat lake, ice or floor |
+| `Particles` | In `particles.js`. Snow, rain, dust, sparks and smoke |
 | `Lamps` | In `smooth.js`. Hundreds of street lamps, torches or signs from a small pool of real lights |
 | `Crowd` | Many copies with levels of detail. Skips what is out of view |
+
+How to use the last few, with examples and limits: `techniques.md`.
 
 ## Tiers
 
@@ -43,7 +50,7 @@ renderer.setAnimationLoop(t => { /* move things */ trees.update(camera); look.re
 | 2 high | PC and console | Temporal anti-aliasing, reflections, sun shafts, coloured bounce light, second wide shadow map |
 | 3 ultra | Strong graphics cards | The same with 4x MSAA, sharper shadows and up to twice the pixels |
 
-Options for `Look`: `time`, `sky`, `glow`, `exposure`, `mist`, `mistHeight` and `mistReach` (sun shafts), `wideReach` (second shadow map, metres), `sun`, `sunColor`, `sunPower`, `haze`, `hazeHeight`, `clouds` (0-1), `shadowReach` (metres), `shadowSoftness`, `bloom`, `gain`, `vignette`, `shutter` (seconds), `tier`.
+Options for `Look`: `time`, `grade`, `sky`, `glow`, `exposure`, `mist`, `mistHeight` and `mistReach` (sun shafts), `wideReach` (second shadow map, metres), `sun`, `sunColor`, `sunPower`, `haze`, `hazeHeight`, `clouds` (0-1), `shadowReach` (metres), `shadowSoftness`, `bloom`, `gain`, `vignette`, `shutter` (seconds), `tier`.
 
 Things to know
 
@@ -53,7 +60,7 @@ Things to know
 - Materials with their own `onBeforeCompile` keep it. If its text depends on a setting, put that setting in `material.userData.key`.
 - Your own `ShaderMaterial`s are left alone. Import `AIR` from `shaders.js` and call `haze()` as the last step.
 - On tiers 2 and 3, moving objects are smoothed by comparing neighbouring pixels, not by their own motion. Very fast thin things can leave a faint trail.
-- Reflections show only what is on screen. Elsewhere they fall back to the sky.
+- Reflections show only what is on screen. Elsewhere they fall back to the sky. `Mirror` does not have this limit.
 - Transparent things take the motion of what is behind them.
 - Motion blur follows the camera only, not moving objects.
 - Set `castShadow` and `receiveShadow` on your meshes as usual.

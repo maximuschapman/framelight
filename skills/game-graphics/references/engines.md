@@ -12,6 +12,11 @@ Names move between versions. Check the project's version and its documentation b
 | Haze | Fog, or a height-fog renderer feature | Exponential Height Fog | Fog with height and aerial perspective |
 | Occlusion | SSAO at half size; off on low | SSAO or Lumen | SSAO; off on low |
 | Finish | Volume: Bloom, Tonemapping ACES, Color Adjustments, Motion Blur | Post Process Volume: exposure limits, bloom, motion blur | Environment: tonemap ACES, glow; auto exposure in CameraAttributes |
+| Photo sky | HDRI Sky, or a Skybox/Panoramic material | HDRI Backdrop, or a Sky Light with a cubemap | PanoramaSkyMaterial |
+| Flat mirror | Planar reflection needs a script or an asset; reflection probes otherwise | Planar Reflection actor (turn it on in the project settings) | ReflectionProbe, or a second camera in a SubViewport |
+| Particles | Particle System, VFX Graph for very many | Niagara | GPUParticles3D |
+| Noise | Noise nodes in Shader Graph | Noise node in materials | NoiseTexture2D with FastNoiseLite |
+| Colour grade | Color Adjustments, Lift Gamma Gain, or a LUT | Color Grading in the Post Process Volume | Adjustments in Environment |
 | Sharpness | Render Scale with an upscaler, Adaptive Performance | Dynamic Resolution | scaling_3d_scale with FSR |
 | Copies | GPU instancing, LOD Group, occlusion culling | Instanced static meshes, HLOD; Nanite on PC | MultiMesh, visibility ranges, OccluderInstance3D |
 
